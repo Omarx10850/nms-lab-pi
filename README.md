@@ -1,10 +1,11 @@
-# nms-lab-pi
-Hybrid Network Observability Lab — Raspberry Pi, Zabbix, Grafana, Docker, Python
+# NMS Lab: Raspberry Pi Network Monitoring
 
-# NMS Lab — Raspberry Pi Network Monitoring
+Hybrid network observability lab: Raspberry Pi, Zabbix, Grafana, Docker, Python.
+
+![Grafana dashboard](screenshots/grafana-dashboard.png)
 
 ## Overview
-A professional-grade network monitoring server built on a Raspberry Pi, running a containerised Zabbix + Grafana stack via Docker. Monitors real Linux infrastructure via Zabbix agent with automated alerting and daily config backups.
+A network monitoring server built on a Raspberry Pi, running a containerised Zabbix + Grafana stack via Docker. Monitors real Linux infrastructure via Zabbix agent with automated alerting and daily config backups.
 
 ## Architecture
 
@@ -23,7 +24,11 @@ A professional-grade network monitoring server built on a Raspberry Pi, running 
 - **Monitoring config**: SNMPv2c and Syslog configured on all Cisco devices
 - **Purpose**: Demonstrates Cisco IOS configuration knowledge alongside the live monitoring stack
 
-### Stack Diagram
+### Lab Topology
+
+![Network topology](topology/network-topology.png)
+
+### Container Stack
 
 | Container | Image | Port | Role |
 |-----------|-------|------|------|
@@ -40,6 +45,16 @@ Raspberry Pi | Zabbix | Grafana | Docker | PostgreSQL | Python | Netmiko | rsysl
 - CPU utilisation (real-time time series)
 - Available memory %
 - Disk usage %
+
+## Screenshots
+
+| Zabbix hosts | Zabbix latest data |
+|---|---|
+| ![Zabbix hosts](screenshots/zabbix-hosts.png) | ![Zabbix latest data](screenshots/zabbix-latest-data.png) |
+
+**All five containers running:**
+
+![docker compose ps](screenshots/docker-compose-ps.png)
 
 ## Alerting
 Zabbix trigger actions configured to send Gmail alerts on Warning+ severity events.
@@ -63,16 +78,19 @@ Zabbix trigger actions configured to send Gmail alerts on Warning+ severity even
 ```
    git clone https://github.com/Omarx10850/nms-lab-pi.git
 ```
-2. Start the monitoring stack:
+2. Set your own passwords (optional, recommended): copy `.env.example` to `.env` and edit it. Without a `.env`, the lab defaults are used.
+3. Start the monitoring stack:
 ```
    cd nms-lab-pi
    docker compose up -d
 ```
-3. Access Zabbix at `http://<pi-ip>` — default credentials: Admin/zabbix
-4. Access Grafana at `http://<pi-ip>:3000` — default credentials: admin/admin123
-5. Add your host in Zabbix under Data collection → Hosts
-6. Run the backup script manually to verify:
+4. Access Zabbix at `http://<pi-ip>` (Zabbix default login: Admin/zabbix, change it on first login)
+5. Access Grafana at `http://<pi-ip>:3000` (user `admin`, password from `GRAFANA_ADMIN_PASSWORD`)
+6. Add your host in Zabbix under Data collection → Hosts
+7. Run the backup script manually to verify:
 ```
+   pip install -r scripts/requirements.txt
+   export NMS_PI_PASSWORD='your-pi-password'
    python3 scripts/backup_configs.py
 ```
 
@@ -97,4 +115,4 @@ Default `zabbix/zabbix-agent:alpine-latest` pulled version 7.4 which was incompa
 - Grafana dashboard rendering real-time CPU, memory, and disk data with growing history
 - Automated daily backup script generating timestamped system snapshots, scheduled via cron
 - Gmail alerting pipeline confirmed operational on Warning+ severity triggers
-- Full infrastructure-as-code — entire stack reproducible from a single `docker compose up -d`
+- Entire stack reproducible from a single `docker compose up -d`
