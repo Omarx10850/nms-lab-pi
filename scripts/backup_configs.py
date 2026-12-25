@@ -12,7 +12,7 @@ Usage:
     python3 backup_configs.py
 
 Cron schedule (daily at midnight):
-    0 0 * * * python3 /home/pi/backup_configs.py
+    0 0 * * * NMS_PI_PASSWORD='...' python3 /home/pi/backup_configs.py
 
 Author: Omar Al-Zoubi
 """
@@ -23,13 +23,14 @@ import os
 
 # ─── Device Configuration ─────────────────────────────────────────────────────
 # Add additional devices to this list as your infrastructure grows
-# Replace YOUR_PI_PASSWORD with your actual password before running
+# The SSH password is read from the NMS_PI_PASSWORD environment variable,
+# so it never needs to be written into this file.
 devices = [
     {
         'device_type': 'linux',
         'host': '192.168.0.50',       # nms-pi static IP
         'username': 'pi',              # Linux username
-        'password': 'YOUR_PI_PASSWORD', # Set before running
+        'password': os.environ.get('NMS_PI_PASSWORD', ''),
     }
 ]
 
@@ -79,6 +80,8 @@ def backup_device(device):
 
 
 if __name__ == '__main__':
+    if not os.environ.get('NMS_PI_PASSWORD'):
+        raise SystemExit("Set NMS_PI_PASSWORD before running this script.")
     print(f"Starting backup run — {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     for device in devices:
         backup_device(device)
